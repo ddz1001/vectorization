@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Unit test output files ###
+/src/test/resources/output/*
