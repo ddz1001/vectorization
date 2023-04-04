@@ -35,6 +35,7 @@ public class Polyshape {
     Color fill;
 
     double calculatedPerimeter = 0;
+    Point calculatedCenter = null;
 
     public Polyshape() {
         points = new LinkedList<>();
@@ -215,6 +216,41 @@ public class Polyshape {
     public boolean isPrecalculatedPerimeter() {
         return calculatedPerimeter != 0.0d;
     }
+
+    public Point calculateCenter() {
+        int avgX = 0, avgY = 0;
+
+        int total = 0;
+        for(Point p : points) {
+            avgX += p.x;
+            avgY += p.y;
+            total++;
+        }
+
+        avgX /= total;
+        avgY /= total;
+
+        Point avgCenter = new Point(avgX, avgY);
+
+        return avgCenter;
+    }
+
+    public Point precalculateCenter() {
+        if(calculatedCenter == null) {
+            calculatedCenter = calculateCenter();
+        }
+        return calculatedCenter;
+    }
+
+    public void clearPrecalculatedCenter() {
+        calculatedCenter = null;
+    }
+
+    public boolean isPrecalculatedCenter() {
+        return calculatedCenter != null;
+    }
+
+
     public List<Point> getPoints() {
         return Collections.unmodifiableList( points );
     }

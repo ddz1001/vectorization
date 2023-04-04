@@ -1,8 +1,12 @@
 package org.leov.vectorization.algorithms.flood;
 
+import org.apache.batik.dom.GenericDOMImplementation;
 import org.junit.jupiter.api.Test;
+import org.leov.vectorization.Vectorization;
 import org.leov.vectorization.algorithms.polyshape.Polyshape;
+import org.leov.vectorization.utils.AttributeBuilder;
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 
 import javax.imageio.ImageIO;
 import javax.xml.transform.OutputKeys;
@@ -17,6 +21,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.BitSet;
 import java.util.Deque;
 import java.util.List;
 
@@ -76,6 +81,115 @@ public class TestFlood {
     }
 
     @Test
+    public void testBigWithBuilder() throws IOException, TransformerException {
+        BufferedImage image = ImageIO.read(Paths.get("src/test/resources/provinces.bmp").toFile() );
+
+        Document document = Vectorization.flood().usingDOMProvider(GenericDOMImplementation::getDOMImplementation).build().vectorize(image);
+
+        writeXml(document, Path.of("src/test/resources/output/provinces.svg"));
+    }
+
+    @Test
+    public void testBigWithHighlighter() throws IOException, TransformerException {
+        BufferedImage image = ImageIO.read(Paths.get("src/test/resources/provinces.bmp").toFile() );
+
+        Document document = Vectorization.flood()
+                .usingPartialTransform(
+                        ctx -> AttributeBuilder.builder(ctx.element)
+                                .attribute("onmouseover", "evt.target.setAttribute('opacity', '0.1')")
+                                .attribute("onmouseout", "evt.target.setAttribute('opacity', '1.0')")
+                                .done())
+                .build()
+                .vectorize(image);
+
+        writeXml(document, Path.of("src/test/resources/output/provinces.svg"));
+    }
+
+    @Test
+    public void testBigDetailed() throws IOException, TransformerException {
+        BufferedImage image = ImageIO.read(Paths.get("src/test/resources/provinces.bmp").toFile() );
+
+        Document document = Vectorization.flood()
+                .usingPartialTransform( ctx -> {
+                  Element g = ctx.document.createElement("g");
+                  Element centerCirlce = ctx.document.createElement("circle");
+                  AttributeBuilder.builder(centerCirlce)
+                          .attribute("cx", String.valueOf(ctx.center.x))
+                          .attribute("cy", String.valueOf(ctx.center.y))
+                          .attribute("r", "1")
+                          .done();
+                  Element title = ctx.document.createElement("title");
+                  title.setTextContent("Perimeter is: " + ctx.perimeter);
+
+                  AttributeBuilder.builder(ctx.element)
+                            .attribute("onmouseover", "evt.target.setAttribute('opacity', '0.1')")
+                            .attribute("onmouseout", "evt.target.setAttribute('opacity', '1.0')")
+                            .done();
+
+                  ctx.element.appendChild(title);
+                  g.appendChild(centerCirlce);
+                  g.appendChild(ctx.element);
+
+                  return g;
+                })
+                .build()
+                .vectorize(image);
+
+        writeXml(document, Path.of("src/test/resources/output/provinces.svg"));
+
+    }
+
+    @Test
+    public void testBigFullyInteractive() throws IOException, TransformerException {
+        BufferedImage image = ImageIO.read(Paths.get("src/test/resources/provinces.bmp").toFile() );
+
+        Document document = Vectorization.flood()
+                .usingPartialTransform( ctx -> {
+                    Element g = ctx.document.createElement("g");
+                    Element centerCirlce = ctx.document.createElement("circle");
+                    AttributeBuilder.builder(centerCirlce)
+                            .attribute("cx", String.valueOf(ctx.center.x))
+                            .attribute("cy", String.valueOf(ctx.center.y))
+                            .attribute("r", "1")
+                            .done();
+                    Element title = ctx.document.createElement("title");
+                    title.setTextContent("Perimeter is: " + ctx.perimeter);
+
+                    Element overlayText = ctx.document.createElement("text");
+                    AttributeBuilder.builder(overlayText)
+                                .attribute("x", String.valueOf(ctx.center.x))
+                                .attribute("y", String.valueOf(ctx.center.y))
+                                .attribute("fill", "white")
+                                .attribute("font-size", "2px")
+                                .done();
+                    overlayText.setTextContent("I.D.");
+
+
+                    AttributeBuilder.builder(ctx.element)
+                            .attribute("onmouseover", "over(evt.target)")
+                            .attribute("onmouseout", "out(evt.target)")
+                            .attribute("onmousedown", "clicked(evt.target)")
+                            .done();
+
+                    ctx.element.appendChild(title);
+                    g.appendChild(centerCirlce);
+                    g.appendChild(ctx.element);
+                    g.appendChild(overlayText);
+
+                    return g;
+                })
+                .usingScript( () ->
+                        "function clicked(target) { \ntarget.setAttribute('fill', 'black'); \n}\n " +
+                        "function over(target) {\n target.setAttribute('opacity', '0.1');\n }\n" +
+                        "function out(target) {\n target.setAttribute('opacity', '1.0');\n }\n")
+                .build()
+                .vectorize(image);
+
+        writeXml(document, Path.of("src/test/resources/output/provinces.svg"));
+
+    }
+
+    @Test
     public void testOpti() throws IOException, TransformerException {
         BufferedImage image = ImageIO.read(Paths.get("src/test/resources/square.png").toFile() );
 
@@ -97,6 +211,14 @@ public class TestFlood {
 
         transformer.transform(source, result);
 
+    }
+
+    @Test
+    public void sanity() {
+        BitSet set = new BitSet(8);
+
+        int index = set.nextSetBit(0);
+        System.out.println(index);
     }
 
 
