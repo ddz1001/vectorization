@@ -7,14 +7,14 @@ import java.awt.Color;
 import java.util.List;
 
 @FunctionalInterface
-public interface ElementTransformer {
+public interface ShapeTransformer {
 
     static void setPoints(Element element, List<Point> points) {
         element.setAttributeNS(null, "points", VectorizationUtils.pointsToSvgCoordinates(points));
     }
 
     static void setFillColor(Element element, Color color) {
-        element.setAttributeNS(null, "fill", VectorizationUtils.colorToSvgRgb(color));
+        element.setAttributeNS(null, "fill", VectorizationUtils.colorToSvgHex(color));
     }
 
     static Element setRequired(ShapeContext details) {

@@ -23,6 +23,10 @@ public final class VectorizationUtils {
         return String.format("rgb(%d,%d,%d)", color.getRed(), color.getGreen(), color.getBlue());
     }
 
+    public static String colorToSvgHex(Color color) {
+        return String.format("#%02x%02x%02x", color.getRed(), color.getGreen(), color.getBlue());
+    }
+
     static void thing() {
 
     }

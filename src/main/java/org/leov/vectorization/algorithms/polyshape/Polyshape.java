@@ -176,6 +176,12 @@ public class Polyshape {
         return points.size();
     }
 
+    public void multiplyAll(int value) {
+        for(Point p : points) {
+            p.x *= value;
+            p.y *= value;
+        }
+    }
     public strictfp double calculatePerimeter() {
 
         double running = 0.0d;

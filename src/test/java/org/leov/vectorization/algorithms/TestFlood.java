@@ -1,8 +1,11 @@
-package org.leov.vectorization.algorithms.flood;
+package org.leov.vectorization.algorithms;
 
 import org.apache.batik.dom.GenericDOMImplementation;
 import org.junit.jupiter.api.Test;
+import org.leov.vectorization.FloodVectorizer;
 import org.leov.vectorization.Vectorization;
+import org.leov.vectorization.algorithms.flood.FloodFillOp;
+import org.leov.vectorization.algorithms.flood.PolyshapeConnector;
 import org.leov.vectorization.algorithms.polyshape.Polyshape;
 import org.leov.vectorization.utils.AttributeBuilder;
 import org.w3c.dom.Document;
@@ -94,11 +97,20 @@ public class TestFlood {
         BufferedImage image = ImageIO.read(Paths.get("src/test/resources/provinces.bmp").toFile() );
 
         Document document = Vectorization.flood()
+                .usingPartialDisplayTransform( dtx -> {
+                    Element g = dtx.document.createElement("g");
+                    dtx.root.appendChild(g);
+                    g.setAttribute("id", "content");
+                    return g;
+                } )
                 .usingPartialTransform(
                         ctx -> AttributeBuilder.builder(ctx.element)
                                 .attribute("onmouseover", "evt.target.setAttribute('opacity', '0.1')")
                                 .attribute("onmouseout", "evt.target.setAttribute('opacity', '1.0')")
+                                .attribute("stroke", "black")
+                                .attribute("stroke-width", "2px")
                                 .done())
+                .usingScale(3)
                 .build()
                 .vectorize(image);
 
