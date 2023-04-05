@@ -1,6 +1,5 @@
 package org.leov.vectorization.algorithms;
 
-import org.apache.batik.dom.GenericDOMImplementation;
 import org.junit.jupiter.api.Test;
 import org.leov.vectorization.FloodVectorizer;
 import org.leov.vectorization.Vectorization;
@@ -87,7 +86,7 @@ public class TestFlood {
     public void testBigWithBuilder() throws IOException, TransformerException {
         BufferedImage image = ImageIO.read(Paths.get("src/test/resources/provinces.bmp").toFile() );
 
-        Document document = Vectorization.flood().usingDOMProvider(GenericDOMImplementation::getDOMImplementation).build().vectorize(image);
+        Document document = Vectorization.flood().build().vectorize(image);
 
         writeXml(document, Path.of("src/test/resources/output/provinces.svg"));
     }
