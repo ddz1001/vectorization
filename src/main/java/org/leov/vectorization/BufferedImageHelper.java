@@ -2,6 +2,9 @@ package org.leov.vectorization;
 
 import java.awt.image.*;
 
+/**
+ * Simple wrapper class for a BufferedImage. Adds functionality for checking the bounds of the image.
+ */
 public class BufferedImageHelper {
     BufferedImage image;
     int height, width;

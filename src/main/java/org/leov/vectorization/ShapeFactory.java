@@ -10,5 +10,9 @@ public interface ShapeFactory {
        return svgDocument.createElement(Vectorization.SVG_POLYLINE);
     }
 
+    static Element createPolygon(Document svgDocument) {
+        return svgDocument.createElement(Vectorization.SVG_POLYGON);
+    }
+
     Element createElement(Document svgDocument);
 }

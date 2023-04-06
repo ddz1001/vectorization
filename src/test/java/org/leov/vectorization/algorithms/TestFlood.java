@@ -2,6 +2,7 @@ package org.leov.vectorization.algorithms;
 
 import org.junit.jupiter.api.Test;
 import org.leov.vectorization.FloodVectorizer;
+import org.leov.vectorization.ShapeFactory;
 import org.leov.vectorization.Vectorization;
 import org.leov.vectorization.algorithms.flood.FloodFillOp;
 import org.leov.vectorization.algorithms.flood.PolyshapeConnector;
@@ -98,7 +99,7 @@ public class TestFlood {
         Document document = Vectorization.flood()
                 .usingPartialDisplayTransform( dtx -> {
                     Element g = dtx.document.createElement("g");
-                    dtx.root.appendChild(g);
+                    dtx.display.appendChild(g);
                     g.setAttribute("id", "content");
                     return g;
                 } )
@@ -106,10 +107,11 @@ public class TestFlood {
                         ctx -> AttributeBuilder.builder(ctx.element)
                                 .attribute("onmouseover", "evt.target.setAttribute('opacity', '0.1')")
                                 .attribute("onmouseout", "evt.target.setAttribute('opacity', '1.0')")
-                                .attribute("stroke", "black")
-                                .attribute("stroke-width", "2px")
+                                //.attribute("stroke", "black")
+                                //.attribute("stroke-width", "2px")
                                 .done())
-                .usingScale(3)
+                .usingScale(1)
+                .usingElementFactory(ShapeFactory::createPolygon)
                 .build()
                 .vectorize(image);
 

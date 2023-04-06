@@ -6,29 +6,28 @@ import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.*;
 import java.util.List;
 
+/**
+ * Most basic vectorization algorithm, using a modified version of flood-fill to calculate shape boundaries.
+ * Regions of an image are consolidated into discrete polygons. Hollow shapes within an image are handled by layering
+ * internal regions along the z-axis, so that no information is lost.
+ * <br><br>
+ * By default, straight lines are optimized to reduce the number of points per shape.
+ */
 public class FloodVectorizer implements Vectorizer {
 
     //Functional methods
-    DOMImplementationProvider svgProvider = () -> {
-        try {
-            return DocumentBuilderFactory.newDefaultInstance().newDocumentBuilder().getDOMImplementation();
-        } catch (ParserConfigurationException e) {
-            throw new IllegalArgumentException(e);
-        }
-    }; //Java's default xml dom impl, we might prefer to use batik in other implementations
+    DOMImplementationProvider svgProvider = DOMImplementationProvider::javaDefault; //Java's default xml dom impl, we might prefer to use batik in other implementations
 
     ShapeFactory shapeFactory = ShapeFactory::createPolyline; //Basic polyline implementation
     ShapeTransformer shapeTransformer = ShapeTransformer::setRequired; //Fill and points
     ShapeTransformer additionalShapeTransform = (ctx) -> ctx.element; //No further transforms by default
     DisplayTransformer displayTransformer = DisplayTransformer::setRequired; //Add height and width properties by default
-    DisplayTransformer additionalDisplayTransform = (ctx) -> ctx.root; //No further transformations on the document root
+    DisplayTransformer additionalDisplayTransform = (ctx) -> ctx.display; //No further transformations on the document root
     StyleProvider styleProvider = () -> Vectorization.OPTIMIZATION_CSS; //Speed optimization by default
     ScriptProvider scriptProvider = () -> ""; //No scripting by default
     AdditionalElementsFactory additionalElementsFactory = (doc) -> Collections.emptyList(); //No additional top level elements
@@ -42,6 +41,7 @@ public class FloodVectorizer implements Vectorizer {
     //Interface methods
     @Override
     public Document vectorize(BufferedImage image) {
+        exceptNull(image);
 
         Document svg = createSVGDocument();
         Element root = svg.getDocumentElement();
@@ -147,5 +147,11 @@ public class FloodVectorizer implements Vectorizer {
         Dimension scaled = new Dimension(original.width * scale, original.height * scale);
 
         return new DisplayContext(working, doc, shapeCount, original, scaled, scale);
+    }
+
+    private void exceptNull(Object n) {
+        if(n == null) {
+            throw new NullPointerException("Argument cannot be null");
+        }
     }
 }

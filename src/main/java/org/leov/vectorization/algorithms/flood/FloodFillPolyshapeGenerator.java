@@ -79,7 +79,7 @@ public class FloodFillPolyshapeGenerator {
 
         //Rescale at the end
         if(rescale) {
-            completedShapes.forEach(shape -> shape.multiplyAll(scale));
+            completedShapes.replaceAll(shape -> shape.multiplyAll(scale));
         }
 
         return completedShapes;

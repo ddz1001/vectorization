@@ -4,15 +4,35 @@ import java.awt.*;
 import java.util.*;
 import java.util.List;
 
+/**
+ * Basic representation of a 2-dimensional, immutable, polygonal shape. Points are arranged such that traversal from start to finish
+ * is one-way, ergo, there are no branch points or multiple paths to follow.
+ * A shape may or may not be fully completed. Meaning that the first and last points do not connect.
+ * <br><br>
+ * A Polyshape can be merged with another Polyshape, resulting in an entirely new shape. The shape may be rotated
+ * in order to connect, however, the relationship of points will not change. For instance, Polyshape A with <code>[p1, p2, p3, p4]</code>
+ * may need to be rotated to fit another shape, resulting in the reversal of the array <code>[p4, p3, p2, p1, pN...]</code>.
+ * <br><br>
+ * Sometimes, points may share the same x or y direction. These points can be compressed into single points. For instance,
+ * the points <code>[{1,1}, {1,2}, {1,3}, {1,4}, {1,5}, {2,5}, {2,6}, {2,7}, {3,7}]</code>, can be compressed into the simpler
+ * form <code>[{1,1}, {1,5}, {2,5}, {2,7}, {3,7}]</code>. This can save a lot of space when there are many straight lines
+ * in an image.
+ */
 public class Polyshape {
 
     public enum PolyshapeConnection {
-        FIRST_TO_FIRST(true), //First point to their first point
-        FIRST_TO_LAST(true), //First point to their last point
-        LAST_TO_LAST(true), //Last point to their last point
-        LAST_TO_FIRST(true), //Last point to their first point
-        NONE_CONNECT(false),  //None can connect
-        NONE_COMPLETE(false);  //Shape already complete
+        /**First point to their first point*/
+        FIRST_TO_FIRST(true),
+        /**First point to their last point*/
+        FIRST_TO_LAST(true),
+        /**Last point to their last point*/
+        LAST_TO_LAST(true),
+        /**Last point to their first point*/
+        LAST_TO_FIRST(true),
+        /**None can connect*/
+        NONE_CONNECT(false),
+        /**Shape already complete*/
+        NONE_COMPLETE(false);
 
         final boolean connecting;
 
@@ -20,6 +40,10 @@ public class Polyshape {
             this.connecting = connecting;
         }
 
+        /**
+         * Is this relationship a connecting one.
+         * @return true if it is
+         */
         public boolean isConnecting() {
             return connecting;
         }
@@ -31,16 +55,21 @@ public class Polyshape {
         NONE
     }
 
-    LinkedList<Point> points;
-    Color fill;
+    private LinkedList<Point> points;
+    private Color fill;
 
-    double calculatedPerimeter = 0;
-    Point calculatedCenter = null;
+    private double calculatedPerimeter = 0;
+    private Point calculatedCenter = null;
 
     public Polyshape() {
         points = new LinkedList<>();
     }
 
+    /**
+     * Merge this Polyshape with another Polyshape. Polyshapes are immutable, so the result is a new Polyshape.
+     * @param other  Other Polyshape
+     * @return new Polyshape with points merged
+     */
     public Polyshape merge(Polyshape other) {
 
         Polyshape combined = new Polyshape();
@@ -88,6 +117,10 @@ public class Polyshape {
         return combined;
     }
 
+    /**
+     * Create a new Polyshape with straight lines optimized into two-points each.
+     * @return new optimized Polyshape
+     */
     public Polyshape optimize() {
         Polyshape polyshape = new Polyshape();
         polyshape.fill = this.fill;
@@ -114,7 +147,6 @@ public class Polyshape {
 
         return polyshape;
     }
-
     private Point[] optimizeAB(Point a, ListIterator<Point> iter, RelType type) {
         Point rpl = iter.previous();
         Point cur = iter.next();
@@ -138,10 +170,19 @@ public class Polyshape {
         }
     }
 
+    /**
+     * Check if this shape is complete, ergo, the last point and first points are the same
+     * @return
+     */
     public boolean isComplete() {
         return pointsEqual(points.peekFirst(), points.peekLast());
     }
 
+    /**
+     * Check the relationship of this Polyshape with another Polyshape
+     * @param other
+     * @return
+     */
     public PolyshapeConnection checkConnection(Polyshape other) {
         if(isComplete()) {
             return PolyshapeConnection.NONE_COMPLETE;
@@ -164,23 +205,39 @@ public class Polyshape {
         }
     }
 
+    /**
+     * Get the fill color of this Polyshape
+     * @return
+     */
     public Color getFill() {
         return fill;
     }
 
+    /**
+     * Set the fill color
+     * @param fill
+     */
     public void setFill(Color fill) {
         this.fill = fill;
     }
 
+    /**
+     * Get the total number of points in this Polyshape
+     * @return
+     */
     public int size() {
         return points.size();
     }
 
-    public void multiplyAll(int value) {
+    public Polyshape multiplyAll(int value) {
+        Polyshape polyshape = new Polyshape();
+        polyshape.fill = this.fill;
+
         for(Point p : points) {
-            p.x *= value;
-            p.y *= value;
+            polyshape.points.add( new Point( p.x * value, p.y * value ) );
         }
+
+        return polyshape;
     }
     public strictfp double calculatePerimeter() {
 
@@ -277,7 +334,7 @@ public class Polyshape {
                 '}';
     }
 
-    //Inner class to just clear the perimeter of the shape whenever the points are changed, added, removed
+    /**Inner class to just clear the perimeter of the shape whenever the points are changed, added, removed*/
     private class PShapeLL extends LinkedList<Polyshape> {
 
         public PShapeLL() {
@@ -288,29 +345,31 @@ public class Polyshape {
             super(c);
         }
 
-        private void clearPerim() {
+        private void clearPerimAndCenter() {
             //Simple utility to reset the perimeter on any point operation
             if(isPrecalculatedPerimeter()) {
                 clearPrecalculatedPerimeter();
             }
-
+            if(isPrecalculatedCenter()) {
+                clearPrecalculatedCenter();
+            }
         }
 
         @Override
         public void addFirst(Polyshape polyshape) {
-            clearPerim();
+            clearPerimAndCenter();
             super.addFirst(polyshape);
         }
 
         @Override
         public void addLast(Polyshape polyshape) {
-            clearPerim();
+            clearPerimAndCenter();
             super.addLast(polyshape);
         }
 
         @Override
         public void clear() {
-            clearPerim();
+            clearPerimAndCenter();
             super.clear();
         }
     }

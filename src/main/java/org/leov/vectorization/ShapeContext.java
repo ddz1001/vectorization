@@ -6,6 +6,10 @@ import org.w3c.dom.Element;
 import java.awt.*;
 import java.util.List;
 
+/**
+ * Contextual information for a given shape. Including its points, parent document, working element, pixel color,
+ * and dimensional information.
+ */
 public class ShapeContext {
     public final Element element;
     public final Document document;
