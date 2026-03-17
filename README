@@ -46,6 +46,6 @@ Can be represented by the single fragment:
 Representing a line from x=1 y=1 to x=8 y=1
 
 
-The best demonstration of this project is with the test, "testBigFullyInteractive()" under TestFlood in the
-unit testing directory. This produces a very large file under test/resources/output called "provinces.svg", derived from the
-large "provinces.bmp" file from "test/resources/provinces.bmp" which shows the full capabilities of vectorization through SVG.
+The best demonstration of this project is with the test, "demoFullyInteractive()" under TestDemonstration in the
+unit testing directory. This produces a very large file under test/resources/demo_output called "north-america.svg", derived from the
+large "north-america.bmp" file from "test/resources/north-america.bmp" which shows the full capabilities of vectorization through SVG.
