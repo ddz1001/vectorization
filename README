@@ -1,0 +1,51 @@
+
+Vectorization
+
+Take a bitmap image containing distinct multi-colored shapes, and transform it into a Scalable Vector Graphics document.
+
+Vectorization is the process of taking image rasters, and transforming them into polygons. More specifically, it takes
+a large 2-dimensional field of pixels, and consolidates them into a polygon which losslessly represents the original
+shape as rendered on the raster.
+
+Vectorization shrinks the total size of a given object. When displayed on a raster, a simple box will require a large
+number of discrete pixels, represented by something like an integer for color information. For example, a 5x5 box would
+require 5^2 (25) 32-bit pixels. A box represented as a polygon only requires four points, defining x,y coordinates, and a
+single integer representing its color, for a total of 17 integers (16 for coordinates, and 1 for color). At scale,
+raster objects expand exponentially. A red box with the size 1200x1500 would require 1,800,000 32-bit pixels. A polygon
+of that same scale, representing in this case a rectangle, still only requires a total of 17 integers (16 for the coordinates,
+and 1 for the color).
+
+Beyond data size, vectors are much easier to transform in graphics programs (the process of translating, rotating,
+scaling, and skewing), and the transformations only need to be applied to a sequence of points. Discrete objects represented
+as polygons are also much easier to work with programmatically, as opposed to raster objects made up of loose pixels.
+
+This project was originally created to break down map data (usually represented as large, discrete colored objects,
+in a bitmap format) into polygons which could be interacted with. The destination format wound up being SVG, so that
+the finished documents could be easily viewed in a web browser.
+
+This project originally experimented with a variety of vectorization algorithms. After testing, it was determined
+that a flood-fill based vectorization algorithm was the best fit.
+
+The algorithm works be calculated the boundaries for each colored object. Each border represents one to many fragments,
+being a length-1 line from x1,y1 to x2,y2. Fragments which share common starts or ends (such as with 1,1, and 1,2) are
+connected. Fragments are then chained together until a complete shape is formed; this becomes our completed polygon.
+The innermost area of the raster object is then discarded, as its original form is represented by the polygon.
+Optimization then shrinks the polygon down further. As each fragment represents a line of length 1, a sequence of fragments
+following the same x or y direction can be consolidated down into a single fragment.
+
+So, the sequence of fragments:
+{
+    [(1,1) (2,1)], [(3,1), (4,1)], [(5,1), (6,1)], [(7,1), (8,1)]
+}
+
+Can be represented by the single fragment:
+{
+    [(1,1), (8,1)]
+}
+
+Representing a line from x=1 y=1 to x=8 y=1
+
+
+The best demonstration of this project is with the test, "testBigFullyInteractive()" under TestFlood in the
+unit testing directory. This produces a very large file under test/resources/output called "provinces.svg", derived from the
+large "provinces.bmp" file from "test/resources/provinces.bmp" which shows the full capabilities of vectorization through SVG.
